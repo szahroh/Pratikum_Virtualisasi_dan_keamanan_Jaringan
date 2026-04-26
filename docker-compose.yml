@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  # Aplikasi Flask
+  web:
+    build: ./app
+    networks:
+      - backend
+    depends_on:
+      - redis
+    restart: always
+
+  # Database Redis
+  redis:
+    image: redis:alpine
+    networks:
+      - backend
+    volumes:
+      - redis_data:/data
+
+  # Web Server Nginx
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - backend
+    depends_on:
+      - web
+
+networks:
+  backend:
+    driver: bridge
+
+volumes:
+  redis_data:
+
